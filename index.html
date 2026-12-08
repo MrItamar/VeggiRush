@@ -14,6 +14,26 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
     <style>
+        :root {
+            --bg-deep: #070812;
+            --surface: rgba(14, 18, 36, 0.78);
+            --surface-strong: rgba(12, 16, 34, 0.94);
+            --surface-hover: rgba(28, 35, 66, 0.92);
+            --border: rgba(255, 255, 255, 0.14);
+            --border-bright: rgba(255, 255, 255, 0.28);
+            --text: #f8fafc;
+            --muted: #9fb0d4;
+            --pink: #ff3f81;
+            --gold: #ffd23f;
+            --cyan: #3fd0ff;
+            --green: #22c55e;
+            --orange: #ff8a00;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+        }
+
         * {
             box-sizing: border-box;
             user-select: none;
@@ -25,9 +45,9 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #070812;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            color: #fff;
+            background: var(--bg-deep);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
         }
 
         canvas {
@@ -41,9 +61,12 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 22px;
-            background: radial-gradient(circle at 50% 25%, rgba(255, 80, 140, .24), rgba(7, 8, 18, .92) 70%);
-            backdrop-filter: blur(4px);
+            padding: 20px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(255, 63, 129, 0.24), transparent 48%),
+                radial-gradient(circle at 80% 75%, rgba(63, 208, 255, 0.14), transparent 45%),
+                rgba(7, 8, 18, 0.72);
+            backdrop-filter: blur(6px);
             z-index: 10;
         }
 
@@ -52,51 +75,64 @@
             }
 
         .logo {
-            font-size: clamp(40px, 7vw, 76px);
+            font-size: clamp(44px, 7.2vw, 80px);
             font-weight: 900;
             font-style: italic;
             letter-spacing: 3px;
+            line-height: 1.04;
             text-transform: uppercase;
-            background: linear-gradient(90deg, #ff3f81, #ffd23f, #3fd0ff);
+            background: linear-gradient(90deg, var(--pink), var(--gold), var(--cyan));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 6px 24px rgba(255, 63, 129, .45));
+            filter: drop-shadow(0 8px 26px rgba(255, 63, 129, 0.42));
         }
 
         .sub {
-            color: #b9c2de;
+            color: var(--muted);
             letter-spacing: 3px;
             font-size: 13px;
+            font-weight: 700;
             text-transform: uppercase;
-            margin-top: -12px;
+            margin-top: -6px;
+        }
+
+        .screen-title {
+            font-size: clamp(24px, 3.6vw, 34px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fff;
         }
 
         .row {
             display: flex;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
+            width: 100%;
         }
 
         button {
             cursor: pointer;
-            border: 0;
-            border-radius: 14px;
-            padding: 14px 26px;
-            font-size: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 13px 22px;
+            font-size: 14px;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.9px;
             text-transform: uppercase;
-            color: #fff;
-            background: rgba(255, 255, 255, .12);
-            border: 1px solid rgba(255, 255, 255, .22);
-            transition: .15s transform, .15s background, .15s box-shadow;
+            color: var(--text);
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
             button:hover:not(:disabled) {
                 transform: translateY(-2px);
-                background: rgba(255, 255, 255, .22);
+                background: var(--surface-hover);
+                border-color: var(--border-bright);
             }
 
             button:active:not(:disabled) {
@@ -104,36 +140,42 @@
             }
 
             button:disabled {
-                opacity: .45;
+                opacity: 0.42;
                 cursor: not-allowed;
             }
 
             button.active {
-                background: rgba(63, 208, 255, .28);
-                border-color: #3fd0ff;
-                box-shadow: 0 0 16px rgba(63, 208, 255, .3);
+                background: rgba(63, 208, 255, 0.22);
+                border-color: var(--cyan);
+                box-shadow: 0 0 18px rgba(63, 208, 255, 0.25);
             }
 
         .go {
-            background: linear-gradient(135deg, #ff3f81, #ff8a00);
-            border: 0;
-            box-shadow: 0 8px 28px rgba(255, 63, 129, .45);
+            background: linear-gradient(135deg, var(--pink), var(--orange));
+            border-color: transparent;
+            box-shadow: 0 8px 26px rgba(255, 63, 129, 0.42);
         }
 
             .go:hover:not(:disabled) {
-                background: linear-gradient(135deg, #ff5692, #ff9d24);
+                background: linear-gradient(135deg, #ff548e, #ff9d26);
             }
 
         .tut-btn {
-            background: linear-gradient(135deg, #22c55e, #0ea5e9);
-            border: 0;
-            box-shadow: 0 8px 24px rgba(34, 197, 94, .35);
+            background: linear-gradient(135deg, var(--green), #0ea5e9);
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.32);
         }
 
         .rew-btn {
             background: linear-gradient(135deg, #a855f7, #ec4899);
-            border: 0;
-            box-shadow: 0 8px 24px rgba(168, 85, 247, .4);
+            border-color: transparent;
+            box-shadow: 0 8px 24px rgba(168, 85, 247, 0.36);
+        }
+
+        .ghost-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border);
+            color: var(--muted);
         }
 
         .panel {
@@ -141,126 +183,265 @@
             flex-direction: column;
             align-items: center;
             gap: 16px;
-            width: min(720px, 94vw);
+            width: min(760px, 95vw);
+            padding: 26px;
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        #main.panel {
+            background: rgba(11, 15, 30, 0.68);
+            padding: 32px 28px;
+        }
+
+        .paint-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: var(--radius-md);
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
             width: 100%;
         }
 
-        .card {
-            padding: 18px;
-            border-radius: 16px;
-            background: rgba(255, 255, 255, .08);
-            border: 1px solid rgba(255, 255, 255, .16);
+        .track-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 18px 14px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
             text-align: center;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+            .track-card:hover:not(:disabled) {
+                border-color: var(--accent, var(--cyan));
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            }
+
+        .track-icon {
+            font-size: 30px;
+            line-height: 1.1;
+        }
+
+        .track-name {
+            font-size: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #fff;
+        }
+
+        .track-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
         }
 
         input {
-            padding: 14px 18px;
+            padding: 12px 16px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, .25);
-            background: rgba(0, 0, 0, .45);
+            border: 1px solid var(--border-bright);
+            background: rgba(0, 0, 0, 0.45);
             color: #fff;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
             letter-spacing: 3px;
             text-transform: uppercase;
-            width: 180px;
+            width: 150px;
             text-align: center;
+            outline: none;
         }
 
+            input:focus {
+                border-color: var(--cyan);
+                box-shadow: 0 0 0 3px rgba(63, 208, 255, 0.2);
+            }
+
             input[type=color] {
-                width: 54px;
-                height: 46px;
-                padding: 3px;
+                width: 34px;
+                height: 30px;
+                padding: 0;
+                border: none;
+                border-radius: 8px;
+                background: transparent;
+                cursor: pointer;
                 letter-spacing: 0;
             }
 
+        .party-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border);
+        }
+
+        .join-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .lobby-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .code-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
         .code {
-            font-size: 34px;
+            font-size: 32px;
             font-weight: 900;
             letter-spacing: 6px;
-            color: #ffd23f;
-            padding: 10px 24px;
-            border-radius: 14px;
-            background: rgba(255, 210, 63, .12);
-            border: 1px dashed #ffd23f;
+            color: var(--gold);
+            padding: 10px 22px;
+            border-radius: var(--radius-md);
+            background: rgba(255, 210, 63, 0.1);
+            border: 1px dashed rgba(255, 210, 63, 0.65);
         }
 
         .invite-box {
             font-size: 12px;
             color: #cfe8ff;
-            background: rgba(0, 0, 0, .4);
-            border: 1px solid rgba(63, 208, 255, .35);
-            border-radius: 10px;
-            padding: 8px 14px;
-            max-width: 100%;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(63, 208, 255, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 9px 14px;
+            width: 100%;
+            text-align: center;
             word-break: break-all;
         }
 
         .pill-badge {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 900;
-            letter-spacing: 1.5px;
-            padding: 6px 14px;
+            letter-spacing: 1.3px;
+            padding: 6px 12px;
             border-radius: 999px;
-            background: rgba(255, 210, 63, .16);
-            border: 1px solid rgba(255, 210, 63, .45);
-            color: #ffd23f;
+            background: rgba(255, 210, 63, 0.14);
+            border: 1px solid rgba(255, 210, 63, 0.42);
+            color: var(--gold);
         }
 
+        .net-status-pill {
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1.1px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.14);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #cbd5e1;
+        }
+
+            .net-status-pill.live {
+                background: rgba(34, 197, 94, 0.16);
+                border-color: rgba(34, 197, 94, 0.5);
+                color: #86efac;
+            }
+
         .roster {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
             gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
             width: 100%;
         }
 
+        @media (max-width: 600px) {
+            .roster {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         .slot-chip {
-            padding: 8px 14px;
+            padding: 10px 12px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, .08);
-            border: 2px solid rgba(255, 255, 255, .2);
-            font-size: 13px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            font-size: 12px;
             font-weight: 800;
-            letter-spacing: .8px;
+            letter-spacing: 0.7px;
+            text-align: center;
+        }
+
+        .section-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--muted);
+            width: 100%;
+            text-align: left;
         }
 
         .tut-tabs {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             justify-content: center;
         }
 
         .tut-tab {
-            padding: 10px 16px;
-            font-size: 13px;
-            border-radius: 12px;
+            padding: 9px 14px;
+            font-size: 12px;
+            border-radius: 11px;
         }
 
             .tut-tab.active {
-                background: linear-gradient(135deg, #3fd0ff, #6366f1);
+                background: linear-gradient(135deg, var(--cyan), #6366f1);
                 border-color: transparent;
+                color: #fff;
             }
 
         .tut-box {
             width: 100%;
             text-align: left;
-            padding: 20px 24px;
-            border-radius: 18px;
-            background: rgba(12, 16, 32, .85);
-            border: 1px solid rgba(255, 255, 255, .18);
+            padding: 20px 22px;
+            border-radius: var(--radius-md);
+            background: rgba(8, 12, 26, 0.72);
+            border: 1px solid var(--border);
         }
 
             .tut-box h3 {
-                font-size: 20px;
-                color: #ffd23f;
+                font-size: 19px;
+                color: var(--gold);
                 margin-bottom: 10px;
             }
 
@@ -271,18 +452,20 @@
                 gap: 8px;
                 color: #dce4ff;
                 line-height: 1.45;
+                font-size: 14px;
             }
 
         .tut-note {
             margin-top: 12px;
             padding: 10px 14px;
-            border-radius: 10px;
-            background: rgba(63, 208, 255, .12);
-            border-left: 3px solid #3fd0ff;
+            border-radius: var(--radius-sm);
+            background: rgba(63, 208, 255, 0.11);
+            border-left: 3px solid var(--cyan);
             color: #bfefff;
             font-size: 13px;
         }
 
+        /* ---------- Clean Corner HUD ---------- */
         #hud {
             position: fixed;
             inset: 0;
@@ -290,147 +473,256 @@
             z-index: 5;
         }
 
+        .hud-glass {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+        }
+
         #info {
             position: absolute;
-            top: 20px;
-            left: 24px;
+            top: 18px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 16px;
+            border-radius: 16px;
+        }
+
+        .pos-big {
+            font-size: 32px;
             font-weight: 900;
-            font-size: 22px;
-            line-height: 1.25;
-            text-shadow: 0 3px 12px #000;
+            font-style: italic;
+            line-height: 1;
+            color: var(--gold);
+        }
+
+            .pos-big span {
+                font-size: 14px;
+                font-style: normal;
+                color: var(--muted);
+            }
+
+        .race-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.7px;
+        }
+
+        .meta-lap {
+            color: #fff;
+        }
+
+        .meta-time {
+            color: var(--cyan);
+            font-variant-numeric: tabular-nums;
+        }
+
+        #top-right {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
         }
 
         #sc {
-            position: absolute;
-            top: 20px;
-            right: 24px;
+            padding: 9px 15px;
+            border-radius: 14px;
             font-weight: 900;
-            font-size: 22px;
-            color: #ffd23f;
-            text-shadow: 0 3px 12px #000;
-            text-align: right;
+            font-size: 17px;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums;
         }
 
         #map {
-            position: absolute;
-            top: 64px;
-            right: 24px;
-            width: 170px;
-            height: 170px;
-            border-radius: 18px;
-            background: rgba(0, 0, 0, .35);
-            border: 1px solid rgba(255, 255, 255, .15);
+            width: 156px;
+            height: 156px;
+            border-radius: 16px;
         }
 
         #hud-controls {
-            position: absolute;
-            top: 244px;
-            right: 24px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             pointer-events: auto;
             align-items: flex-end;
         }
 
         .mini-btn {
-            padding: 8px 12px;
-            font-size: 12px;
+            padding: 7px 11px;
+            font-size: 11px;
             border-radius: 10px;
-            background: rgba(10, 14, 28, .72);
-            border: 1px solid rgba(255, 255, 255, .22);
+            background: var(--surface);
+            border: 1px solid var(--border);
         }
 
         #dock {
             position: fixed;
             left: 50%;
-            bottom: 16px;
+            bottom: 14px;
             transform: translateX(-50%);
             display: flex;
             gap: 8px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             justify-content: center;
             max-width: 96vw;
+            padding: 7px 9px;
+            border-radius: 16px;
+            background: rgba(10, 14, 28, 0.76);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
             pointer-events: auto;
             z-index: 6;
         }
 
         .upg-chip {
-            padding: 8px 12px;
-            font-size: 12px;
-            border-radius: 12px;
-            display: flex;
+            padding: 7px 11px;
+            font-size: 11px;
+            border-radius: 11px;
+            display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(10, 14, 28, .82);
-            border: 1px solid rgba(255, 255, 255, .24);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            white-space: nowrap;
         }
 
             .upg-chip:hover:not(:disabled) {
-                border-color: #ffd23f;
-                background: rgba(28, 34, 62, .92);
+                border-color: var(--gold);
+                background: rgba(255, 210, 63, 0.14);
             }
 
+        .keycap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 900;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
         .upg-cost {
-            color: #ffd23f;
+            color: var(--gold);
             font-weight: 900;
         }
 
         .upg-lv {
-            color: #3fd0ff;
+            color: var(--cyan);
             font-weight: 900;
         }
 
         #speed {
             position: fixed;
             bottom: 72px;
-            right: 28px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 16px;
             text-align: right;
-            text-shadow: 0 4px 16px #000;
+            min-width: 158px;
+        }
+
+        .spd-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: flex-end;
+            gap: 6px;
         }
 
         #spd {
-            font-size: 60px;
+            font-size: 46px;
             font-weight: 900;
             font-style: italic;
             line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .spd-unit {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: var(--muted);
+        }
+
+        .nitro-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-top: 8px;
         }
 
         .nitro {
-            width: 170px;
-            height: 10px;
+            width: 100%;
+            height: 8px;
             border-radius: 99px;
-            background: rgba(255, 255, 255, .16);
+            background: rgba(255, 255, 255, 0.12);
             overflow: hidden;
-            margin-top: 8px;
-            border: 1px solid rgba(255, 255, 255, .25);
+            margin-top: 4px;
         }
 
         #bar {
             height: 100%;
             width: 35%;
-            background: linear-gradient(90deg, #3fd0ff, #ff3f81);
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            transition: width 0.08s linear;
         }
 
         #item {
             position: fixed;
             bottom: 72px;
-            left: 24px;
+            left: 20px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            font-weight: 900;
-            text-shadow: 0 3px 12px #000;
+            gap: 6px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            min-width: 186px;
+            font-weight: 800;
+        }
+
+        .item-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            letter-spacing: 1.1px;
+            color: var(--cyan);
         }
 
         .slot-pill {
-            font-size: 15px;
-            padding: 4px 10px;
-            border-radius: 10px;
-            background: rgba(10, 14, 28, .65);
-            border: 1px solid rgba(255, 255, 255, .18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            padding: 5px 9px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--muted);
         }
+
+            .slot-pill.filled {
+                background: rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.24);
+                color: #fff;
+            }
 
         #msg {
             position: fixed;
@@ -440,34 +732,35 @@
             font-size: clamp(54px, 10vw, 110px);
             font-weight: 900;
             font-style: italic;
-            text-shadow: 0 8px 32px rgba(0, 0, 0, .7);
+            text-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
             pointer-events: none;
         }
 
         #pop {
             position: fixed;
-            top: 21%;
+            top: 19%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 26px;
+            font-size: 22px;
             font-weight: 900;
             font-style: italic;
-            color: #ffd23f;
-            text-shadow: 0 4px 18px #000;
+            color: var(--gold);
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
             opacity: 0;
             pointer-events: none;
             text-align: center;
+            white-space: nowrap;
         }
 
         @keyframes pop {
             0% {
                 opacity: 0;
-                transform: translate(-50%, -20%) scale(.7);
+                transform: translate(-50%, -20%) scale(0.75);
             }
 
             20% {
                 opacity: 1;
-                transform: translate(-50%, -50%) scale(1.08);
+                transform: translate(-50%, -50%) scale(1.06);
             }
 
             80% {
@@ -476,7 +769,7 @@
 
             100% {
                 opacity: 0;
-                transform: translate(-50%, -85%) scale(.95);
+                transform: translate(-50%, -85%) scale(0.95);
             }
         }
 
@@ -485,29 +778,29 @@
             z-index: 12;
             pointer-events: none;
             border-radius: 16px;
-            border: 3px solid #3fd0ff;
-            box-shadow: 0 0 0 9999px rgba(4, 6, 15, .58), 0 0 24px rgba(63, 208, 255, .85);
-            transition: .18s all ease;
+            border: 3px solid var(--cyan);
+            box-shadow: 0 0 0 9999px rgba(4, 6, 15, 0.58), 0 0 24px rgba(63, 208, 255, 0.85);
+            transition: 0.18s all ease;
         }
 
         .hl-target {
             position: relative;
             z-index: 13 !important;
-            box-shadow: 0 0 0 3px #ffd23f, 0 0 22px rgba(255, 210, 63, .85) !important;
+            box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(255, 210, 63, 0.85) !important;
         }
 
         #live-tut {
             position: fixed;
-            left: 24px;
-            bottom: 136px;
-            width: min(410px, 92vw);
-            background: rgba(10, 15, 32, .92);
-            border: 1px solid rgba(63, 208, 255, .55);
+            left: 20px;
+            bottom: 220px;
+            width: min(400px, 92vw);
+            background: var(--surface-strong);
+            border: 1px solid rgba(63, 208, 255, 0.55);
             border-radius: 18px;
             padding: 16px 18px;
             z-index: 14;
             pointer-events: auto;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
+            box-shadow: var(--shadow);
         }
 
         .lt-top {
@@ -519,10 +812,10 @@
         }
 
         .lt-step {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 900;
             letter-spacing: 1.5px;
-            color: #3fd0ff;
+            color: var(--cyan);
             text-transform: uppercase;
         }
 
@@ -531,28 +824,28 @@
             font-weight: 800;
             padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(255, 210, 63, .16);
-            color: #ffd23f;
-            border: 1px solid rgba(255, 210, 63, .4);
+            background: rgba(255, 210, 63, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(255, 210, 63, 0.38);
         }
 
             .lt-badge.done {
-                background: rgba(34, 197, 94, .2);
+                background: rgba(34, 197, 94, 0.2);
                 color: #86efac;
-                border-color: rgba(34, 197, 94, .5);
+                border-color: rgba(34, 197, 94, 0.5);
             }
 
         #live-tut-title {
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 900;
             color: #fff;
             margin-bottom: 6px;
         }
 
         #live-tut-desc {
-            font-size: 14px;
+            font-size: 13px;
             color: #d8e2ff;
-            line-height: 1.42;
+            line-height: 1.45;
             margin-bottom: 12px;
         }
 
@@ -565,18 +858,18 @@
 
         .lt-btn {
             padding: 8px 12px;
-            font-size: 12px;
+            font-size: 11px;
             border-radius: 10px;
         }
 
         .lt-try {
             background: linear-gradient(135deg, #f59e0b, #ef4444);
-            border: 0;
+            border-color: transparent;
         }
 
         .lt-next {
-            background: linear-gradient(135deg, #22c55e, #0ea5e9);
-            border: 0;
+            background: linear-gradient(135deg, var(--green), #0ea5e9);
+            border-color: transparent;
         }
 
         #pause-modal {
@@ -586,29 +879,29 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(5, 7, 16, .78);
-            backdrop-filter: blur(6px);
+            background: rgba(5, 7, 16, 0.78);
+            backdrop-filter: blur(8px);
             pointer-events: auto;
         }
 
         .pause-card {
-            width: min(460px, 92vw);
+            width: min(450px, 92vw);
             padding: 24px;
-            border-radius: 20px;
-            background: rgba(14, 19, 38, .96);
-            border: 1px solid rgba(255, 255, 255, .2);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, .75);
+            border-radius: var(--radius-lg);
+            background: var(--surface-strong);
+            border: 1px solid var(--border-bright);
+            box-shadow: var(--shadow);
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
         .pause-title {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 900;
             font-style: italic;
             text-align: center;
-            color: #ffd23f;
+            color: var(--gold);
         }
 
         .pause-row {
@@ -618,11 +911,12 @@
             gap: 12px;
             padding: 10px 14px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, .06);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .pause-label {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: #e2e8f0;
         }
@@ -631,24 +925,13 @@
             display: flex;
             justify-content: space-between;
             width: 100%;
-            padding: 12px 18px;
+            padding: 11px 16px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             font-weight: 800;
-            font-size: 18px;
-            border-left: 6px solid #fff;
-        }
-
-        .hint {
-            position: fixed;
-            bottom: 58px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 12px;
-            color: #cbd5e1;
-            letter-spacing: .8px;
-            text-shadow: 0 2px 8px #000;
-            white-space: nowrap;
+            font-size: 16px;
+            border-left-width: 5px;
         }
     </style>
 </head>
@@ -661,45 +944,63 @@
                 <button class="go" data-go="tracks">Solo Race</button>
                 <button data-go="party">Party Room</button>
                 <button class="tut-btn" data-go="tutorial">Tutorial</button>
-                <input id="paint" type="color" value="#ff3f81" title="Car Color" />
+                <label class="paint-wrap" title="Car Color">
+                    <span>Paint</span>
+                    <input id="paint" type="color" value="#ff3f81" />
+                </label>
             </div>
         </div>
 
         <div id="tracks" class="panel" hidden>
-            <h2>Select Track</h2>
+            <h2 class="screen-title">Select Track</h2>
             <div id="solo" class="grid"></div>
-            <button data-go="main">Back</button>
+            <button class="ghost-btn" data-go="main">Back</button>
         </div>
 
         <div id="party" class="panel" hidden>
-            <h2>Party Room</h2>
-            <div id="net-mode-badge" class="pill-badge">🔒 PRIVATE BY DEFAULT · AUTO MULTIPLAYER</div>
-            <div class="row">
-                <button class="go" id="host">Create Private Lobby</button>
-                <input id="join-code" maxlength="5" placeholder="CODE" />
-                <button id="join">Join Lobby</button>
+            <div class="lobby-top">
+                <h2 class="screen-title">Party Room</h2>
+                <div id="net-mode-badge" class="pill-badge">P2P PARTY LOBBY</div>
             </div>
-            <button data-go="main">Back</button>
+            <div class="party-box">
+                <div class="row">
+                    <button class="go" id="host">Create Lobby</button>
+                </div>
+                <div class="join-group">
+                    <input id="join-code" maxlength="5" placeholder="CODE" aria-label="Room Code" />
+                    <button id="join">Join</button>
+                </div>
+            </div>
+            <button class="ghost-btn" data-go="main">Back</button>
         </div>
 
         <div id="lobby" class="panel" hidden>
-            <h2>Lobby Code</h2>
-            <div id="priv-badge" class="pill-badge">🔒 PRIVATE LOBBY</div>
-            <div id="pcode" class="code"></div>
+            <div class="lobby-top">
+                <h2 class="screen-title">Party Lobby</h2>
+                <div class="code-row">
+                    <span id="priv-badge" class="pill-badge">PRIVATE LOBBY</span>
+                    <span id="net-conn-badge" class="net-status-pill">CONNECTING...</span>
+                </div>
+            </div>
+            <div class="code-row">
+                <div id="pcode" class="code">-----</div>
+                <button class="mini-btn" id="copy-code-btn">Copy Code</button>
+            </div>
             <div id="invite-url" class="invite-box"></div>
             <div id="roster" class="roster"></div>
             <div id="hostbox" class="row" hidden>
-                <button id="toggle-private" class="active">MODE: PRIVATE</button>
-                <button class="go" id="invite-btn">Invite Friend</button>
-                <button id="copy">Copy Link</button>
+                <button class="mini-btn active" id="toggle-private">Mode: Private</button>
+                <button class="go mini-btn" id="invite-btn">Invite Friend</button>
+                <button class="mini-btn" id="copy">Copy Link</button>
             </div>
             <div id="wait" class="sub">Initializing room...</div>
+            <div class="section-lbl">Select Track (Host)</div>
             <div id="ltracks" class="grid"></div>
-            <button id="quit">Leave</button>
+            <button class="ghost-btn" id="quit">Leave Lobby</button>
         </div>
 
         <div id="tutorial" class="panel" hidden>
-            <h2>How To Play &amp; Live Guide</h2>
+            <h2 class="screen-title">How To Play</h2>
             <div class="tut-tabs">
                 <button class="tut-tab active" data-tut="driving">Driving &amp; Drift</button>
                 <button class="tut-tab" data-tut="items">Power-Ups &amp; Pranks</button>
@@ -709,63 +1010,70 @@
             <div id="tut-content" class="tut-box"></div>
             <div class="row">
                 <button class="tut-btn" id="tut-to-live">Start Interactive Live Tutorial</button>
-                <button data-go="main">Back</button>
+                <button class="ghost-btn" data-go="main">Back</button>
             </div>
         </div>
 
         <div id="results" class="panel" hidden>
-            <h2 id="rtitle"></h2>
-            <div id="table" class="panel"></div>
+            <h2 class="screen-title" id="rtitle"></h2>
+            <div id="table" class="panel" style="padding:14px;gap:8px;background:rgba(0,0,0,0.25);"></div>
             <div id="best" class="sub"></div>
             <div class="row">
-                <button class="rew-btn" id="rew-bonus" hidden>🎬 WATCH AD: +500 BONUS SCORE</button>
+                <button class="rew-btn" id="rew-bonus" hidden>Watch Ad: +500 Bonus Score</button>
                 <button class="go" id="again">Race Again</button>
                 <button id="nextt">Next Track</button>
                 <button id="rmenu">Main Menu</button>
-                <button id="rquit">Quit to Menu</button>
+                <button class="ghost-btn" id="rquit">Quit</button>
             </div>
         </div>
     </div>
 
     <div id="hud" hidden>
-        <div id="info"></div>
-        <div id="sc"></div>
-        <canvas id="map" width="170" height="170"></canvas>
-        <div id="hud-controls">
-            <button class="mini-btn" id="btn-pause">⏸ MENU [ESC]</button>
-            <button class="mini-btn active" id="btn-dock">🛠️ UPGRADES [U]</button>
-            <button class="mini-btn active" id="btn-lines">⚡ LINES: ON [L]</button>
-            <button class="mini-btn active" id="btn-sound">🔊 SFX: ON [M]</button>
+        <div id="info" class="hud-glass"></div>
+        <div id="top-right">
+            <div id="sc" class="hud-glass"></div>
+            <canvas id="map" class="hud-glass" width="156" height="156"></canvas>
+            <div id="hud-controls">
+                <button class="mini-btn" id="btn-pause">Menu [ESC]</button>
+                <button class="mini-btn active" id="btn-dock">Upgrades [U]</button>
+                <button class="mini-btn active" id="btn-lines">Lines: ON [L]</button>
+                <button class="mini-btn active" id="btn-sound">SFX: ON [M]</button>
+            </div>
         </div>
-        <div id="item"></div>
-        <div id="speed">
-            <div id="spd">0</div>
-            <div>KM/H</div>
+        <div id="item" class="hud-glass"></div>
+        <div id="speed" class="hud-glass">
+            <div class="spd-row">
+                <div id="spd">0</div>
+                <div class="spd-unit">KM/H</div>
+            </div>
+            <div class="nitro-meta">
+                <span>NITRO</span>
+                <span id="nitro-pct">35%</span>
+            </div>
             <div class="nitro"><div id="bar"></div></div>
         </div>
         <div id="dock"></div>
-        <div class="hint">WASD/Arrows Drive · Space Drift · Shift Nitro · E/Q Items · 1-5 Upgrades · U/L/M/C HUD · ESC Menu</div>
     </div>
 
     <div id="spot" hidden></div>
     <div id="live-tut" hidden>
         <div class="lt-top">
             <span id="live-tut-step" class="lt-step">STEP 1 / 5</span>
-            <span id="live-tut-status" class="lt-badge">• Try it now</span>
+            <span id="live-tut-status" class="lt-badge">Try it now</span>
         </div>
         <div id="live-tut-title"></div>
         <div id="live-tut-desc"></div>
         <div class="lt-actions">
-            <button class="lt-btn lt-try" id="lt-try">⚡ TEST IT NOW</button>
-            <button class="lt-btn" id="lt-prev">← PREV</button>
-            <button class="lt-btn lt-next" id="lt-next">NEXT →</button>
-            <button class="lt-btn" id="lt-exit">EXIT</button>
+            <button class="lt-btn lt-try" id="lt-try">Test It Now</button>
+            <button class="lt-btn" id="lt-prev">← Prev</button>
+            <button class="lt-btn lt-next" id="lt-next">Next →</button>
+            <button class="lt-btn" id="lt-exit">Exit</button>
         </div>
     </div>
 
     <div id="pause-modal" hidden>
         <div class="pause-card">
-            <div class="pause-title">⚙️ RACE MENU &amp; SETTINGS</div>
+            <div class="pause-title">Race Settings</div>
             <div class="pause-row">
                 <span class="pause-label">Sound Effects [M]</span>
                 <button class="lt-btn active" id="p-sound">ON</button>
@@ -787,8 +1095,8 @@
                 <input id="p-paint" type="color" value="#ff3f81" />
             </div>
             <div class="row">
-                <button class="go" id="p-resume">▶ RESUME RACE</button>
-                <button id="p-quit">🏠 QUIT TO MENU</button>
+                <button class="go" id="p-resume">Resume</button>
+                <button class="ghost-btn" id="p-quit">Quit to Menu</button>
             </div>
         </div>
     </div>
@@ -807,7 +1115,7 @@
         const DEF = ['#ff3f81', '#3fd0ff', '#ffd23f', '#7cff6b'];
         const RAMPS = [145, 385], PADS = [75, 225, 320, 470, 545];
         const VIEWS = [['CHASE', 9.5, 4.2, 12], ['FAR', 14.5, 6.8, 14], ['HOOD', 2.2, 1.85, 18]];
-        const SYNC = ['y', 'vy', 'v', 'boost', 'spin', 'flip', 'stun', 'shield', 'drift', 'steer', 'total', 'done', 'hookedBy', 'hookTimer', 'backwards', 'miniTimer', 'wallFall'];
+        const SYNC = ['y', 'vy', 'v', 'boost', 'spin', 'flip', 'stun', 'shield', 'drift', 'steer', 'total', 'done', 'place', 'hookedBy', 'hookTimer', 'backwards', 'miniTimer', 'wallFall'];
         const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
         const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -849,9 +1157,9 @@
                 title: 'HUD Toggles, Camera & Settings Menu',
                 bullets: [
                     '<b>Quick HUD Keys:</b> Press <b>U</b> to toggle the upgrade dock, <b>L</b> to toggle speed lines, <b>M</b> to toggle SFX, and <b>C</b> to cycle Chase, Far, and Hood cameras.',
-                    '<b>Settings &amp; Quit:</b> Press <b>ESC</b> (or click <b>⏸ MENU [ESC]</b>) during a race to adjust sound, speed lines, dock visibility, camera, or car paint, or quit to the main menu.'
+                    '<b>Settings &amp; Quit:</b> Press <b>ESC</b> (or click <b>Menu [ESC]</b>) during a race to adjust sound, speed lines, dock visibility, camera, or car paint, or quit to the main menu.'
                 ],
-                note: 'During the Interactive Live Tutorial, clicking TEST IT NOW hides the tutorial overlay for 4 seconds so you can test unobstructed.'
+                note: 'During the Interactive Live Tutorial, clicking Test It Now hides the tutorial overlay for 4 seconds so you can test unobstructed.'
             }
         };
 
@@ -871,8 +1179,8 @@
             {
                 target: 'speed',
                 title: '1. Drive, Drift & Boost',
-                desc: 'Use <b>WASD / Arrows</b> to drive, <b>Space</b> to drift, and <b>Shift</b> for nitro. Click <b>TEST IT NOW</b> to hide the UI for 4 seconds and fire a solo boost.',
-                checkText: 'Drive or click TEST IT NOW',
+                desc: 'Use <b>WASD / Arrows</b> to drive, <b>Space</b> to drift, and <b>Shift</b> for nitro. Click <b>Test It Now</b> to hide the UI for 4 seconds and fire a solo boost.',
+                checkText: 'Drive or click Test It Now',
                 doneText: 'Driving & boost verified!',
                 isDone: () => tutFlags.driveTested || (me && Math.abs(me.v) > 18),
                 test: () => {
@@ -883,8 +1191,8 @@
             {
                 target: 'item',
                 title: '2. Power-Up Queue (E / Q)',
-                desc: 'Power-up boxes load up to 3 items. Press <b>E</b> (oldest) or <b>Q</b> (newest) to trigger them. Click <b>TEST IT NOW</b> to hide the UI for 4 seconds and launch a solo boost.',
-                checkText: 'Use an item or click TEST IT NOW',
+                desc: 'Power-up boxes load up to 3 items. Press <b>E</b> (oldest) or <b>Q</b> (newest) to trigger them. Click <b>Test It Now</b> to hide the UI for 4 seconds and launch a solo boost.',
+                checkText: 'Use an item or click Test It Now',
                 doneText: 'Power-up boost tested!',
                 isDone: () => tutFlags.itemTested,
                 test: () => {
@@ -896,7 +1204,7 @@
                 target: 'info',
                 title: '3. Guardrails & Off-Road Falls',
                 desc: 'Guardrails line both sides of the track. High-speed wall slams can break through and drop you, respawning you on track with upgrades intact.',
-                checkText: 'Click TEST IT NOW for a 4s test view',
+                checkText: 'Click Test It Now for a 4s test view',
                 doneText: 'Wall & respawn rule reviewed!',
                 isDone: () => tutFlags.wallTested,
                 test: () => {
@@ -921,7 +1229,7 @@
                 target: 'hud-controls',
                 title: '5. HUD Toggles & ESC Settings',
                 desc: 'Use <b>[U]</b> upgrades, <b>[L]</b> speed lines, <b>[M]</b> mute, <b>[C]</b> camera, or press <b>ESC</b> to open Settings &amp; Quit.',
-                checkText: 'Click TEST IT NOW or press ESC',
+                checkText: 'Click Test It Now or press ESC',
                 doneText: 'HUD & Settings ready!',
                 isDone: () => tutFlags.hudTested,
                 test: () => {
@@ -936,14 +1244,14 @@
 
         const TRACKS = [
             {
-                icon: '🌴', name: "Sunset Coast", sky: ['#1b114d', '#ff4f79', '#ffc76b'], ground: 0xd9a262, road: 0x2c2a35, edge: 0xff7a45, light: 0xffc896, amb: .7, bloom: .65, deco: 'palm',
+                icon: '🌴', name: "Sunset Coast", tag: "Beach & Palm", accent: "#ff7a45", sky: ['#1b114d', '#ff4f79', '#ffc76b'], ground: 0xd9a262, road: 0x2c2a35, edge: 0xff7a45, light: 0xffc896, amb: .7, bloom: .65, deco: 'palm',
                 pts: [
                     [0, 0, 0, 0], [0, 120, 0, 0], [60, 190, 0, .18], [160, 170, 0, 0],
                     [170, 80, 0, 0], [100, 40, 0, 0], [170, -40, 0, 0], [120, -110, 0, 0], [30, -90, 0, 0]
                 ]
             },
             {
-                icon: '🌃', name: "Neon City", sky: ['#02020a', '#160942', '#681880'], ground: 0x090914, road: 0x13141f, edge: 0x00f0ff, light: 0x99aaff, amb: .55, bloom: 1.45, deco: 'tower',
+                icon: '🌃', name: "Neon City", tag: "Synthwave & Loops", accent: "#00f0ff", sky: ['#02020a', '#160942', '#681880'], ground: 0x090914, road: 0x13141f, edge: 0x00f0ff, light: 0x99aaff, amb: .55, bloom: 1.45, deco: 'tower',
                 pts: [
                     [0, 0, 0, 0], [0, 110, 0, 0],
                     [18, 136, 9, 0], [44, 146, 18, 0], [66, 134, 9, 0], [75, 115, 0, 0],
@@ -952,7 +1260,7 @@
                 ]
             },
             {
-                icon: '❄️', name: "Frost Peak", sky: ['#2c5aa0', '#8cc0ec', '#eef7ff'], ground: 0xe6f1fc, road: 0x455366, edge: 0x2f88ff, light: 0xffffff, amb: .65, bloom: .35, deco: 'pine',
+                icon: '❄️', name: "Frost Peak", tag: "Alpine & Ice", accent: "#3fd0ff", sky: ['#2c5aa0', '#8cc0ec', '#eef7ff'], ground: 0xe6f1fc, road: 0x455366, edge: 0x2f88ff, light: 0xffffff, amb: .65, bloom: .35, deco: 'pine',
                 pts: [
                     [0, 0, 0, 0], [10, 100, 0, 0], [-50, 170, 0, -.16], [20, 240, 0, 0],
                     [120, 200, 0, 0], [80, 120, 0, 0], [160, 60, 0, 0], [200, -60, 0, 0],
@@ -960,7 +1268,7 @@
                 ]
             },
             {
-                icon: '🌋', name: "Magma Ridge", sky: ['#1f0608', '#7c181e', '#ff7b29'], ground: 0x2a1414, road: 0x241b1e, edge: 0xff5500, light: 0xff9e5e, amb: .6, bloom: 1.05, deco: 'crag', lava: true,
+                icon: '🌋', name: "Magma Ridge", tag: "Volcanic Loop", accent: "#ff5500", sky: ['#1f0608', '#7c181e', '#ff7b29'], ground: 0x2a1414, road: 0x241b1e, edge: 0xff5500, light: 0xff9e5e, amb: .6, bloom: 1.05, deco: 'crag', lava: true,
                 pts: [
                     [0, 0, 0, 0], [0, 115, 0, 0], [75, 165, 0, .2],
                     [95, 188, 9, 0], [122, 196, 18, 0], [146, 186, 9, 0], [155, 165, 0, 0],
@@ -968,7 +1276,7 @@
                 ]
             },
             {
-                icon: '🏜️', name: "Canyon Loop", sky: ['#3b1b4a', '#e06449', '#ffd180'], ground: 0xc97b4b, road: 0x382824, edge: 0xffb74d, light: 0xffdfa8, amb: .68, bloom: .7, deco: 'mesa', rockfall: true,
+                icon: '🏜️', name: "Canyon Loop", tag: "Cliff Rockfalls", accent: "#ffd23f", sky: ['#3b1b4a', '#e06449', '#ffd180'], ground: 0xc97b4b, road: 0x382824, edge: 0xffb74d, light: 0xffdfa8, amb: .68, bloom: .7, deco: 'mesa', rockfall: true,
                 pts: [
                     [0, 0, 0, 0], [0, 125, 0, 0], [85, 175, 0, .2],
                     [108, 198, 9, 0], [134, 206, 18, 0], [156, 196, 9, 0], [165, 172, 0, 0],
@@ -1143,8 +1451,15 @@
         const fx = new T.ShaderPass(SPEED);
         comp.addPass(pass); comp.addPass(bloom); comp.addPass(fx);
 
-        /* ---------- Dual-Mode Multiplayer (CrazyGames Invites + PeerJS P2P Transport) ---------- */
-        const PEER_PREFIX = 'tdgp-room-v1-';
+        /* ---------- Reliable Multiplayer (PeerJS + STUN + Handshake + RTT) ---------- */
+        const PEER_PREFIX = 'vrush-room-v2-';
+        const ICE_CONFIG = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' }
+            ]
+        };
         const net = {
             slot: 0,
             peer: null,
@@ -1152,22 +1467,33 @@
             peerSlots: {},
             humans: {},
             guest: false,
+            joined: false,
             race: 0,
             code: '',
-            syncAccum: 0
+            syncAccum: 0,
+            pingAccum: 0,
+            rttMs: 0,
+            helloTimer: null
         };
         let isPrivateLobby = true;
+
+        function setNetIndicator(text, isLive = false) {
+            const el = $('net-conn-badge');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.toggle('live', !!isLive);
+        }
 
         function renderLobbyRoster() {
             const box = $('roster');
             if (!box) return;
             box.innerHTML = DEF.map((defCol, i) => {
                 const col = net.humans[i];
-                const isYou = i === net.slot && !net.guest || (net.guest && i === net.slot && !!col);
+                const isYou = (!net.guest && i === net.slot) || (net.guest && net.joined && i === net.slot && !!col);
                 const label = col
-                    ? (isYou ? `P${i + 1} YOU` : i === 0 ? `P${i + 1} HOST` : `P${i + 1} RIVAL`)
-                    : `P${i + 1} AI BOT`;
-                return `<div class="slot-chip" style="border-color:${col || 'rgba(255,255,255,.18)'};color:${col || '#94a3b8'}">${label}</div>`;
+                    ? (isYou ? `P${i + 1} · YOU` : i === 0 ? `P${i + 1} · HOST` : `P${i + 1} · RIVAL`)
+                    : `P${i + 1} · BOT`;
+                return `<div class="slot-chip" style="border-color:${col || 'rgba(255,255,255,.16)'};color:${col || '#94a3b8'}">${label}</div>`;
             }).join('');
         }
 
@@ -1186,6 +1512,10 @@
         }
 
         function closeNetwork() {
+            if (net.helloTimer) {
+                clearInterval(net.helloTimer);
+                net.helloTimer = null;
+            }
             for (const c of net.conns) {
                 try { c.close(); } catch { }
             }
@@ -1198,7 +1528,10 @@
             net.humans = {};
             net.slot = 0;
             net.guest = false;
+            net.joined = false;
             net.code = '';
+            net.rttMs = 0;
+            net.pingAccum = 0;
         }
 
         function send(msg, excludeConn = null) {
@@ -1223,12 +1556,29 @@
         function handleNetMessage(msg, fromConn) {
             if (!msg || typeof msg !== 'object') return;
 
-            if (msg.k === 'hello' && !net.guest) {
-                let assigned = -1;
-                for (let i = 1; i < 4; i++) {
-                    if (!net.humans[i]) { assigned = i; break; }
+            if (msg.k === 'ping') {
+                try {
+                    fromConn.send({ k: 'pong', t: msg.t });
+                } catch { }
+                return;
+            }
+
+            if (msg.k === 'pong' && typeof msg.t === 'number') {
+                net.rttMs = Math.max(1, Math.round(performance.now() - msg.t));
+                if (net.joined) {
+                    setNetIndicator(`● P${net.slot + 1} · ${net.rttMs}MS`, true);
                 }
-                if (assigned === -1) {
+                return;
+            }
+
+            if (msg.k === 'hello' && !net.guest) {
+                let assigned = net.peerSlots[fromConn.peer];
+                if (assigned === undefined) {
+                    for (let i = 1; i < 4; i++) {
+                        if (!net.humans[i]) { assigned = i; break; }
+                    }
+                }
+                if (assigned === undefined) {
                     try { fromConn.send({ k: 'full' }); } catch { }
                     return;
                 }
@@ -1244,12 +1594,18 @@
                     });
                 } catch { }
                 broadcastLobbyState();
+                setNetIndicator(`● ${Object.keys(net.humans).length}/4 ONLINE`, true);
                 setLobbyStatus(`Player ${assigned + 1} joined! (${Object.keys(net.humans).length}/4 players)`);
                 pop(`🏎️ P${assigned + 1} JOINED LOBBY!`);
                 return;
             }
 
             if (msg.k === 'welcome' && net.guest) {
+                if (net.helloTimer) {
+                    clearInterval(net.helloTimer);
+                    net.helloTimer = null;
+                }
+                net.joined = true;
                 net.slot = msg.slot;
                 net.humans = msg.humans || {};
                 isPrivateLobby = !!msg.privateRoom;
@@ -1257,12 +1613,18 @@
                 refreshInviteLink(net.code);
                 renderLobbyRoster();
                 updateLobbyTrackLocks();
+                setNetIndicator(`● CONNECTED AS P${net.slot + 1}`, true);
                 setLobbyStatus(`Connected as P${net.slot + 1} — waiting for host to pick track...`);
                 pop(`✅ JOINED AS P${net.slot + 1}!`);
                 return;
             }
 
             if (msg.k === 'full' && net.guest) {
+                if (net.helloTimer) {
+                    clearInterval(net.helloTimer);
+                    net.helloTimer = null;
+                }
+                setNetIndicator('● LOBBY FULL', false);
                 setLobbyStatus('Lobby is full (4/4 players).');
                 pop('❌ LOBBY IS FULL!');
                 return;
@@ -1273,7 +1635,7 @@
                 isPrivateLobby = !!msg.privateRoom;
                 syncLobbyPrivacyBadge();
                 renderLobbyRoster();
-                if (net.guest) {
+                if (net.guest && net.joined) {
                     setLobbyStatus(`Connected as P${net.slot + 1} (${Object.keys(net.humans).length}/4) — waiting for host...`);
                 }
                 return;
@@ -1304,6 +1666,9 @@
                 if (msg.humans) net.humans = msg.humans;
                 seed = msg.seed || 1337;
                 launchRaceLocal(msg.t || 0);
+                if (net.rttMs > 0) {
+                    clock += Math.min(0.25, (net.rttMs * 0.5) / 1000);
+                }
                 return;
             }
 
@@ -1329,7 +1694,7 @@
         }
 
         function bindPeerConnection(conn) {
-            net.conns.push(conn);
+            if (!net.conns.includes(conn)) net.conns.push(conn);
             conn.on('data', data => handleNetMessage(data, conn));
             conn.on('close', () => {
                 net.conns = net.conns.filter(c => c !== conn);
@@ -1339,11 +1704,19 @@
                         delete net.peerSlots[conn.peer];
                         delete net.humans[slot];
                         broadcastLobbyState();
+                        setNetIndicator(`● ${Object.keys(net.humans).length}/4 ONLINE`, true);
                         setLobbyStatus(`Player ${slot + 1} left (${Object.keys(net.humans).length}/4 players).`);
                     }
                 } else {
+                    net.joined = false;
+                    setNetIndicator('● DISCONNECTED', false);
                     setLobbyStatus('Disconnected from host.');
                     pop('⚠️ HOST DISCONNECTED');
+                }
+            });
+            conn.on('error', () => {
+                if (net.guest && !net.joined) {
+                    setNetIndicator('● RETRYING...', false);
                 }
             });
         }
@@ -1352,6 +1725,7 @@
             closeNetwork();
             isPrivateLobby = !!privateRoom;
             net.guest = false;
+            net.joined = true;
             net.slot = 0;
             net.code = code;
             const myColor = safe($('paint')?.value || DEF[0]);
@@ -1363,26 +1737,28 @@
             refreshInviteLink(net.code);
             renderLobbyRoster();
             updateLobbyTrackLocks();
-            setLobbyStatus(isCrazyGamesEnv()
-                ? 'Opening CrazyGames room...'
-                : 'Connecting P2P room...');
+            setNetIndicator('● OPENING ROOM...', false);
+            setLobbyStatus('Opening P2P multiplayer room...');
 
             if (typeof Peer === 'undefined') {
+                setNetIndicator('● OFFLINE', false);
                 setLobbyStatus('Multiplayer script unavailable (offline mode).');
                 return;
             }
 
-            const peer = new Peer(PEER_PREFIX + net.code);
+            const peer = new Peer(PEER_PREFIX + net.code, { config: ICE_CONFIG });
             net.peer = peer;
 
             peer.on('open', () => {
-                setLobbyStatus(isCrazyGamesEnv()
-                    ? 'CrazyGames room ready! Share invite link or pick a track.'
-                    : 'Lobby open! Share code/link or pick a track.');
+                setNetIndicator('● ROOM LIVE (1/4)', true);
+                setLobbyStatus('Room live! Share code or link with friends, then pick a track.');
             });
 
             peer.on('connection', conn => {
                 bindPeerConnection(conn);
+                conn.on('open', () => {
+                    broadcastLobbyState();
+                });
             });
 
             peer.on('error', err => {
@@ -1390,6 +1766,7 @@
                     const nextCode = Math.random().toString(36).slice(2, 7).toUpperCase();
                     initHostRoom(nextCode, isPrivateLobby);
                 } else {
+                    setNetIndicator('● NETWORK NOTICE', false);
                     setLobbyStatus(`Room ready locally (${err?.type || 'network notice'}).`);
                 }
             });
@@ -1398,6 +1775,7 @@
         function initGuestRoom(code) {
             closeNetwork();
             net.guest = true;
+            net.joined = false;
             net.slot = 1;
             net.code = code.toUpperCase();
             net.humans = {};
@@ -1408,29 +1786,50 @@
             refreshInviteLink(net.code);
             renderLobbyRoster();
             updateLobbyTrackLocks();
-            setLobbyStatus(`Joining lobby ${net.code}...`);
+            setNetIndicator('● CONNECTING...', false);
+            setLobbyStatus(`Connecting to lobby ${net.code}...`);
 
             if (typeof Peer === 'undefined') {
+                setNetIndicator('● OFFLINE', false);
                 setLobbyStatus('Multiplayer script unavailable.');
                 return;
             }
 
-            const peer = new Peer();
+            const peer = new Peer(undefined, { config: ICE_CONFIG });
             net.peer = peer;
 
             peer.on('open', () => {
                 const conn = peer.connect(PEER_PREFIX + net.code, { reliable: true });
                 bindPeerConnection(conn);
+
+                const sendHello = () => {
+                    if (net.joined) {
+                        clearInterval(net.helloTimer);
+                        net.helloTimer = null;
+                        return;
+                    }
+                    if (conn.open) {
+                        try {
+                            conn.send({
+                                k: 'hello',
+                                color: safe($('paint')?.value || DEF[1])
+                            });
+                            conn.send({ k: 'ping', t: performance.now() });
+                        } catch { }
+                    }
+                };
+
                 conn.on('open', () => {
-                    conn.send({
-                        k: 'hello',
-                        color: safe($('paint')?.value || DEF[1])
-                    });
+                    setLobbyStatus(`Handshaking with room ${net.code}...`);
+                    sendHello();
                 });
+
+                net.helloTimer = setInterval(sendHello, 500);
             });
 
             peer.on('error', err => {
-                setLobbyStatus(`Could not reach lobby ${net.code} (${err?.type || 'error'}).`);
+                setNetIndicator('● ROOM NOT FOUND', false);
+                setLobbyStatus(`Could not reach lobby ${net.code} (${err?.type || 'check room code'}).`);
             });
         }
 
@@ -1450,10 +1849,10 @@
             const badge = $('priv-badge');
             const toggleBtn = $('toggle-private');
             if (badge) {
-                badge.textContent = isPrivateLobby ? '🔒 PRIVATE LOBBY' : '🌐 PUBLIC LOBBY';
+                badge.textContent = isPrivateLobby ? 'PRIVATE LOBBY' : 'PUBLIC LOBBY';
             }
             if (toggleBtn) {
-                toggleBtn.textContent = isPrivateLobby ? 'MODE: PRIVATE' : 'MODE: PUBLIC';
+                toggleBtn.textContent = isPrivateLobby ? 'Mode: Private' : 'Mode: Public';
                 toggleBtn.classList.toggle('active', isPrivateLobby);
             }
         }
@@ -1701,7 +2100,7 @@
             return g;
         }
 
-        /* ---------- Upgraded Supercar Model ---------- */
+        /* ---------- Supercar Model ---------- */
         function makeCar(color) {
             const g = new T.Group(), body = new T.Group(); g.add(body);
             const paint = new T.MeshPhysicalMaterial({ color, metalness: .72, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 });
@@ -2065,6 +2464,7 @@
                     x: pt.x, z: pt.z, y: pt.y, vy: 0, groundY: pt.y, bank: S[idx].bank || 0,
                     a: S[idx].a, va: S[idx].a, slipA: 0, v: 0, idx, total: -6 - i * 4, lane: o,
                     boost: 0, spin: 0, flip: 0, stun: 0, shield: 0, charge: 0, nitro: 35, drift: 0, steer: 0,
+                    place: i + 1, done: 0,
                     hookedBy: null, hookTimer: 0, backwards: 0, miniTimer: 0,
                     wallFall: false, fallTimer: 0, fallIdx: idx,
                     items: [], max: isHumanSlot ? 46 : 44 + i * 1.2
@@ -2112,11 +2512,11 @@
 
         /* ---------- Seamless Live Upgrade Dock ---------- */
         const UPGRADES = [
-            { key: 'repair', label: '🛠️ REPAIR [1]', cost: () => 250, maxLv: 99, run: () => { me.spin = 0; me.flip = 0; me.stun = 0; me.backwards = 0; me.miniTimer = 0; me.hookTimer = 0; me.hookedBy = null; me.wallFall = false; me.shield = Math.max(me.shield, 2.5); me.v = Math.max(me.v, 22); score += 100; pop('🛠️ REPAIRED + SHIELD!'); } },
-            { key: 'engine', label: '🏁 SPEED [2]', cost: () => 400 + upg.engine * 350, maxLv: 5, run: () => { upg.engine++; pop(`🏁 SPEED LV.${upg.engine}`); } },
-            { key: 'turbo', label: '🔥 TURBO [3]', cost: () => 350 + upg.turbo * 300, maxLv: 5, run: () => { upg.turbo++; pop(`🔥 TURBO LV.${upg.turbo}`); } },
-            { key: 'grip', label: '🛞 GRIP [4]', cost: () => 350 + upg.grip * 300, maxLv: 5, run: () => { upg.grip++; pop(`🛞 GRIP LV.${upg.grip}`); } },
-            { key: 'nitro', label: '⚡ NITRO [5]', cost: () => 300 + upg.nitro * 250, maxLv: 5, run: () => { upg.nitro++; me.nitro = 100; pop(`⚡ NITRO LV.${upg.nitro}`); } }
+            { key: 'repair', label: '🛠️ REPAIR', keyHint: '1', cost: () => 250, maxLv: 99, run: () => { me.spin = 0; me.flip = 0; me.stun = 0; me.backwards = 0; me.miniTimer = 0; me.hookTimer = 0; me.hookedBy = null; me.wallFall = false; me.shield = Math.max(me.shield, 2.5); me.v = Math.max(me.v, 22); score += 100; pop('🛠️ REPAIRED + SHIELD!'); } },
+            { key: 'engine', label: '🏁 SPEED', keyHint: '2', cost: () => 400 + upg.engine * 350, maxLv: 5, run: () => { upg.engine++; pop(`🏁 SPEED LV.${upg.engine}`); } },
+            { key: 'turbo', label: '🔥 TURBO', keyHint: '3', cost: () => 350 + upg.turbo * 300, maxLv: 5, run: () => { upg.turbo++; pop(`🔥 TURBO LV.${upg.turbo}`); } },
+            { key: 'grip', label: '🛞 GRIP', keyHint: '4', cost: () => 350 + upg.grip * 300, maxLv: 5, run: () => { upg.grip++; pop(`🛞 GRIP LV.${upg.grip}`); } },
+            { key: 'nitro', label: '⚡ NITRO', keyHint: '5', cost: () => 300 + upg.nitro * 250, maxLv: 5, run: () => { upg.nitro++; me.nitro = 100; pop(`⚡ NITRO LV.${upg.nitro}`); } }
         ];
         const dockBtns = [];
 
@@ -2174,8 +2574,8 @@
                 const cost = u.cost();
                 btn.disabled = demo || over || maxed || pts < cost;
                 btn.innerHTML = maxed
-                    ? `<span>${u.label}</span><span class="upg-lv">MAX</span>`
-                    : `<span>${u.label}</span>${u.key === 'repair' ? '' : `<span class="upg-lv">L${lv}</span>`}<span class="upg-cost">${cost}</span>`;
+                    ? `<span class="keycap">${u.keyHint}</span><span>${u.label}</span><span class="upg-lv">MAX</span>`
+                    : `<span class="keycap">${u.keyHint}</span><span>${u.label}</span>${u.key === 'repair' ? '' : `<span class="upg-lv">L${lv}</span>`}<span class="upg-cost">${cost}</span>`;
             });
         }
 
@@ -2203,7 +2603,7 @@
                 $('p-sound').classList.toggle('active', sfxOn && !cg.muted);
             }
             if ($('btn-sound')) {
-                $('btn-sound').textContent = cg.muted ? '🔇 CG MUTED' : `🔊 SFX: ${sfxOn ? 'ON' : 'OFF'} [M]`;
+                $('btn-sound').textContent = cg.muted ? 'CG MUTED' : `SFX: ${sfxOn ? 'ON' : 'OFF'} [M]`;
                 $('btn-sound').classList.toggle('active', sfxOn && !cg.muted);
             }
             if ($('p-lines')) {
@@ -2262,7 +2662,7 @@
 
         function toggleLines() {
             speedLinesOn = !speedLinesOn;
-            $('btn-lines').textContent = `⚡ LINES: ${speedLinesOn ? 'ON' : 'OFF'} [L]`;
+            $('btn-lines').textContent = `Lines: ${speedLinesOn ? 'ON' : 'OFF'} [L]`;
             $('btn-lines').classList.toggle('active', speedLinesOn);
             if (!speedLinesOn) fx.uniforms.k.value = 0;
             refreshSettingsUI();
@@ -2317,7 +2717,7 @@
             badge.classList.toggle('done', done);
 
             $('lt-prev').disabled = liveStepIdx === 0;
-            $('lt-next').textContent = liveStepIdx === LIVE_STEPS.length - 1 ? 'FINISH LIVE TUT ✓' : 'NEXT →';
+            $('lt-next').textContent = liveStepIdx === LIVE_STEPS.length - 1 ? 'Finish ✓' : 'Next →';
 
             if (performance.now() < tutPeekUntil || $('live-tut').hidden) {
                 $('spot').hidden = true;
@@ -2368,7 +2768,7 @@
             quitToMainMenu();
         }
 
-        /* ---------- Funnier Eggplant, Hook & Prank Power-Ups ---------- */
+        /* ---------- Power-Ups ---------- */
         function triggerEggplant(c, silent = false) {
             const eg = makeEggplant(1.55);
             eg.position.set(c.x + Math.sin(c.a) * 3, c.y + 1.4, c.z + Math.cos(c.a) * 3);
@@ -2784,16 +3184,32 @@
 
             for (const o of cars) if (o != c && !o.wallFall) {
                 const dx = c.x - o.x, dz = c.z - o.z, l = Math.hypot(dx, dz);
-                if (l < 3 && l > 0) { c.x += dx / l * (3 - l) * .5; c.z += dz / l * (3 - l) * .5; }
+                if (l < 3 && l > 0) {
+                    const push = (3 - l) * .5;
+                    c.x += dx / l * push;
+                    c.z += dz / l * push;
+                    if (!o.remote) {
+                        o.x -= dx / l * push;
+                        o.z -= dz / l * push;
+                    }
+                }
             }
         }
 
         function follow(c, dt) {
             const s = c.net; if (!s) return;
-            const k = Math.min(1, dt * 10);
-            if ((s.age += dt) < .3) { s.x += Math.sin(s.va) * s.v * dt; s.z += Math.cos(s.va) * s.v * dt; }
-            c.x += (s.x - c.x) * k; c.z += (s.z - c.z) * k; c.a += wrap(s.a - c.a) * k;
-            for (const p of SYNC) c[p] = s[p];
+            const k = Math.min(1, dt * 14);
+            if ((s.age += dt) < .35) {
+                s.x += Math.sin(s.va) * s.v * dt;
+                s.z += Math.cos(s.va) * s.v * dt;
+            }
+            c.x += (s.x - c.x) * k;
+            c.z += (s.z - c.z) * k;
+            c.a += wrap(s.a - c.a) * k;
+            c.va = s.va;
+            for (const p of SYNC) {
+                if (s[p] !== undefined) c[p] = s[p];
+            }
         }
 
         function pose(c) {
@@ -2881,45 +3297,51 @@
         }
 
         function hud() {
-            const place = me.place || 1 + cars.filter(c => c != me && (c.done || c.total > me.total)).length;
+            const place = 1 + cars.filter(c => c != me && (c.done || c.total > me.total)).length;
+            me.place = place;
             const lap = clamp(Math.floor(me.total / N) + 1, 1, LAPS);
             if (!liveTut && clock > 3 && place < lastPlace && !me.done) { pop(`⚡ OVERTAKE! P${place}`); score += 150; }
             lastPlace = place;
             if (!liveTut && lap == LAPS && !lastLap) { lastLap = true; pop('🏁 FINAL LAP!'); }
+
             $('info').innerHTML = liveTut
-                ? `LIVE TUT<br>STEP ${liveStepIdx + 1}/${LIVE_STEPS.length}<br>${Math.max(0, clock).toFixed(1)}s`
-                : `P${place}/4<br>LAP ${lap}/${LAPS}<br>${Math.max(0, me.done || clock).toFixed(1)}s`;
+                ? `<div class="pos-big">TUT</div><div class="race-meta"><div class="meta-lap">STEP ${liveStepIdx + 1} / ${LIVE_STEPS.length}</div><div class="meta-time">${Math.max(0, clock).toFixed(1)}s</div></div>`
+                : `<div class="pos-big">P${place}<span>/4</span></div><div class="race-meta"><div class="meta-lap">LAP ${lap}/${LAPS}</div><div class="meta-time">${Math.max(0, me.done || clock).toFixed(1)}s</div></div>`;
+
             $('spd').textContent = Math.abs(me.v * 4.2 | 0);
             $('spd').style.color = me.wallFall ? '#ff3f81' : me.hookedBy ? '#ffd23f' : me.backwards > 0 ? '#ff3f81' : me.stun > 0 ? '#ff3f81' : me.boost > 0 ? '#ff9d00' : '#fff';
-            $('bar').style.width = `${clamp(me.nitro, 0, 100)}%`;
+
+            const nitroPct = clamp(me.nitro, 0, 100);
+            $('bar').style.width = `${nitroPct}%`;
+            if ($('nitro-pct')) $('nitro-pct').textContent = `${Math.round(nitroPct)}%`;
 
             const list = me.items || [];
             const slotsHtml = Array.from({ length: MAX_ITEMS }, (_, i) => {
-                const tag = i === 0 ? '[E]' : i === list.length - 1 ? '[Q]' : `#${i + 1}`;
-                const val = list[i] || '— Empty —';
-                return `<div class="slot-pill">${tag} ${val}</div>`;
+                const tag = i === 0 ? 'E' : i === list.length - 1 ? 'Q' : `${i + 1}`;
+                const val = list[i] || 'Empty';
+                return `<div class="slot-pill ${list[i] ? 'filled' : ''}"><span>${val}</span><span class="keycap">${tag}</span></div>`;
             }).join('');
-            $('item').innerHTML = `<div style="font-size:13px;color:#9ee8ff">POWER-UPS (${list.length}/${MAX_ITEMS})</div>${slotsHtml}`;
+            $('item').innerHTML = `<div class="item-hdr"><span>POWER-UPS</span><span>${list.length}/${MAX_ITEMS}</span></div>${slotsHtml}`;
 
-            $('sc').textContent = `🏆 SCORE: ${Math.floor(score)}${combo > 10 ? ` (+${combo | 0})` : ''}`;
+            $('sc').textContent = `🏆 ${Math.floor(score)}${combo > 10 ? ` (+${combo | 0})` : ''}`;
             syncDock();
             if (liveTut) updateLiveTutorialSpotlight();
 
             const mc = $('map').getContext('2d');
-            mc.clearRect(0, 0, 170, 170);
+            mc.clearRect(0, 0, 156, 156);
             let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
             for (const s of S) {
                 if (s.p.x < minX) minX = s.p.x; if (s.p.x > maxX) maxX = s.p.x;
                 if (s.p.z < minZ) minZ = s.p.z; if (s.p.z > maxZ) maxZ = s.p.z;
             }
-            const span = Math.max(maxX - minX, maxZ - minZ, 1), pad = 18, sc = (170 - pad * 2) / span;
+            const span = Math.max(maxX - minX, maxZ - minZ, 1), pad = 16, sc = (156 - pad * 2) / span;
             const tx = x => pad + (x - minX) * sc, ty = z => pad + (z - minZ) * sc;
-            mc.strokeStyle = '#fff5'; mc.lineWidth = 4; mc.beginPath();
+            mc.strokeStyle = 'rgba(255,255,255,.32)'; mc.lineWidth = 4; mc.beginPath();
             S.forEach((s, i) => i ? mc.lineTo(tx(s.p.x), ty(s.p.z)) : mc.moveTo(tx(s.p.x), ty(s.p.z)));
             mc.closePath(); mc.stroke();
             for (const c of cars) {
                 mc.fillStyle = c == me ? '#ffd23f' : c.color;
-                mc.beginPath(); mc.arc(tx(c.x), ty(c.z), c == me ? 5.5 : 4, 0, 6.284); mc.fill();
+                mc.beginPath(); mc.arc(tx(c.x), ty(c.z), c == me ? 6 : 4.2, 0, 6.284); mc.fill();
             }
         }
 
@@ -2946,15 +3368,17 @@
             const sorted = [...cars].sort((a, b) => (b.done ? 1e6 - b.done : b.total) - (a.done ? 1e6 - a.done : a.total));
             sorted.forEach((c, i) => c.place = i + 1);
             const myPlace = me.place || 1;
-            $('rtitle').textContent = `${cfg.icon} ${cfg.name} — P${myPlace} FINISH`;
+            $('rtitle').textContent = `${cfg.icon} ${cfg.name} — P${myPlace} Finish`;
             $('table').innerHTML = sorted.map((c, i) =>
-                `<div class="rank" style="border-color:${c.color}"><span>#${i + 1} ${c == me ? 'YOU' : c.remote ? 'RIVAL' : 'BOT'}</span><span>${c.done ? c.done.toFixed(1) + 's' : `LAP ${clamp(Math.floor(c.total / N) + 1, 1, LAPS)}`}</span></div>`
+                `<div class="rank" style="border-left-color:${c.color}"><span>#${i + 1} ${c == me ? 'YOU' : c.remote ? 'RIVAL' : 'BOT'}</span><span>${c.done ? c.done.toFixed(1) + 's' : `LAP ${clamp(Math.floor(c.total / N) + 1, 1, LAPS)}`}</span></div>`
             ).join('');
             updateResultsScore();
             const rewBtn = $('rew-bonus');
             rewBtn.hidden = !isCrazyGamesEnv();
             rewBtn.disabled = false;
-            rewBtn.textContent = '🎬 WATCH AD: +500 BONUS SCORE';
+            rewBtn.textContent = 'Watch Ad: +500 Bonus Score';
+            $('again').disabled = !!net.guest;
+            $('nextt').disabled = !!net.guest;
             $('hud').hidden = true; $('menu').hidden = false;
             showScreen('results');
         }
@@ -2964,6 +3388,15 @@
             const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
 
             if (!scene || cg.adPlaying) return;
+
+            if (net.conns.length) {
+                net.pingAccum += dt;
+                if (net.pingAccum >= 2.0) {
+                    net.pingAccum = 0;
+                    send({ k: 'ping', t: performance.now() });
+                }
+            }
+
             const paused = !demo && (!$('menu').hidden && !over || !$('pause-modal').hidden);
             if (!paused) {
                 if (!demo) {
@@ -3161,7 +3594,7 @@
                 if (demo || clock >= 0) {
                     for (const c of cars) drive(c, dt);
                     net.syncAccum += dt;
-                    if (net.syncAccum >= .05) {
+                    if (net.syncAccum >= .04) {
                         net.syncAccum = 0;
                         broadcastLocalCarState();
                     }
@@ -3223,10 +3656,10 @@
                 b.classList.toggle('active', b.dataset.tut === tabKey);
             });
             $('tut-content').innerHTML = `
-                    <h3>${page.title}</h3>
-                    <ul>${page.bullets.map(item => `<li>${item}</li>`).join('')}</ul>
-                    <div class="tut-note">${page.note}</div>
-                `;
+                <h3>${page.title}</h3>
+                <ul>${page.bullets.map(item => `<li>${item}</li>`).join('')}</ul>
+                <div class="tut-note">${page.note}</div>
+            `;
         }
         function showScreen(name) {
             for (const s of SCREENS) $(s).hidden = s !== name;
@@ -3312,16 +3745,16 @@
         $('p-quit').onclick = quitToMainMenu;
 
         TRACKS.forEach((tr, i) => {
-            const b = document.createElement('button');
-            b.className = 'card';
-            b.innerHTML = `<div style="font-size:32px">${tr.icon}</div><div>${tr.name}</div>`;
-            b.onclick = () => startRace(i, false);
-            $('solo').appendChild(b);
-
-            const lb = document.createElement('button');
-            lb.textContent = `${tr.icon} ${tr.name}`;
-            lb.onclick = () => startRace(i, true);
-            $('ltracks').appendChild(lb);
+            const makeCard = (onClick) => {
+                const b = document.createElement('button');
+                b.className = 'track-card';
+                b.style.setProperty('--accent', tr.accent);
+                b.innerHTML = `<div class="track-icon">${tr.icon}</div><div class="track-name">${tr.name}</div><div class="track-tag">${tr.tag}</div>`;
+                b.onclick = onClick;
+                return b;
+            };
+            $('solo').appendChild(makeCard(() => startRace(i, false)));
+            $('ltracks').appendChild(makeCard(() => startRace(i, true)));
         });
 
         $('paint').oninput = () => {
@@ -3355,7 +3788,7 @@
                     rewardClaimed = true;
                     finalRunScore += 500;
                     updateResultsScore();
-                    btn.textContent = '✅ +500 BONUS CLAIMED!';
+                    btn.textContent = '✅ +500 Bonus Claimed!';
                     pop('🎬 +500 BONUS SCORE!');
                 },
                 onDone: () => {
@@ -3365,11 +3798,11 @@
         };
 
         $('again').onclick = () => {
-            if (cg.adPlaying) return;
+            if (cg.adPlaying || net.guest) return;
             requestCgAd('midgame', { onDone: () => startRace(track, !!net.code) });
         };
         $('nextt').onclick = () => {
-            if (cg.adPlaying) return;
+            if (cg.adPlaying || net.guest) return;
             requestCgAd('midgame', { onDone: () => startRace((track + 1) % TRACKS.length, !!net.code) });
         };
         $('rmenu').onclick = () => {
@@ -3386,8 +3819,14 @@
         };
         $('join').onclick = () => {
             const code = $('join-code').value.trim().toUpperCase();
-            if (!code) return;
+            if (!code) {
+                pop('⚠️ ENTER A 5-LETTER ROOM CODE');
+                return;
+            }
             enterLobby({ code, privateRoom: true, joinAsGuest: true });
+        };
+        $('join-code').onkeydown = e => {
+            if (e.key === 'Enter') $('join').click();
         };
         $('toggle-private').onclick = () => {
             if (net.guest) return;
@@ -3403,6 +3842,11 @@
             navigator.clipboard?.writeText(link).catch(() => { });
             pop('📋 INVITE LINK COPIED!');
         };
+        $('copy-code-btn').onclick = () => {
+            if (!net.code) return;
+            navigator.clipboard?.writeText(net.code).catch(() => { });
+            pop(`📋 COPIED CODE: ${net.code}`);
+        };
         $('quit').onclick = () => {
             closeNetwork();
             showScreen('party');
@@ -3414,6 +3858,9 @@
             if (liveTut) updateLiveTutorialSpotlight();
         });
         addEventListener('keydown', e => {
+            if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'color') {
+                return;
+            }
             if (e.code === 'Escape') {
                 if (cg.adPlaying || demo || over || !$('menu').hidden) return;
                 e.preventDefault();
@@ -3443,8 +3890,8 @@
             } catch { }
             if ($('net-mode-badge')) {
                 $('net-mode-badge').textContent = isCrazyGamesEnv()
-                    ? '🎮 CRAZYGAMES MULTIPLAYER + INVITES'
-                    : '🌐 P2P PARTY LOBBY · SHARE CODE OR LINK';
+                    ? 'CRAZYGAMES MULTIPLAYER'
+                    : 'P2P PARTY LOBBY';
             }
             refreshSettingsUI();
             build(0, true, false);
@@ -3452,8 +3899,9 @@
 
             try {
                 const params = new URLSearchParams(location.search);
-                const urlRoomId = params.get('roomId');
-                const privParam = params.get('private');
+                const sdkRoomId = isCrazyGamesEnv() ? window.CrazyGames?.SDK?.game?.getInviteParam?.('roomId') : '';
+                const urlRoomId = sdkRoomId || params.get('roomId');
+                const privParam = (isCrazyGamesEnv() ? window.CrazyGames?.SDK?.game?.getInviteParam?.('private') : '') || params.get('private');
                 const priv = privParam !== '0';
                 if (urlRoomId) {
                     enterLobby({ code: urlRoomId, privateRoom: priv, joinAsGuest: true });
